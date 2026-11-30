@@ -87,7 +87,7 @@
   border: 1.5px solid var(--to-border);
   border-radius: var(--to-radius-sm);
   padding: 10px 12px;
-  background: #fff;
+  background: var(--to-surface);
   resize: vertical;
 }
 

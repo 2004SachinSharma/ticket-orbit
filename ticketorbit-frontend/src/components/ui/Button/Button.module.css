@@ -25,18 +25,19 @@
 .primary {
   background: var(--to-accent);
   color: #fff;
-  box-shadow: 0 8px 18px -8px rgba(53, 116, 240, 0.55);
+  box-shadow: 0 8px 18px -8px rgba(91, 141, 239, 0.55);
 }
 .primary:not(:disabled):hover { background: var(--to-accent-dark); }
 
 .secondary {
-  background: #fff;
+  background: var(--to-surface);
   border-color: var(--to-border);
   color: var(--to-ink);
 }
 .secondary:not(:disabled):hover {
   border-color: var(--to-accent);
   color: var(--to-accent);
+  background: var(--to-surface-2);
 }
 
 .ghost {
@@ -44,7 +45,7 @@
   color: var(--to-muted);
 }
 .ghost:not(:disabled):hover {
-  background: var(--to-bg);
+  background: var(--to-surface-2);
   color: var(--to-ink);
 }
 
