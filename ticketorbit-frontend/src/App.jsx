@@ -24,6 +24,7 @@ import NotFoundPage from "./pages/NotFoundPage.jsx";function App() {
                     <Route path="/tickets/:ticketId" element={<ProtectedRoute> <TicketDetailPage/> </ProtectedRoute>}/>
 
                     <Route path="/dashboard" element={<ProtectedRoute> <DashboardPage/> </ProtectedRoute>}/>
+                    <Route path="/" element={<ProtectedRoute> <DashboardPage/> </ProtectedRoute>}/>
                     <Route path="*" element={<NotFoundPage />} />
                     <Route path="/tickets/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}>
                         <AdminTicketAssignmentPage/>
