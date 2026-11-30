@@ -17,4 +17,4 @@
 .green  { background: var(--to-green-soft);  color: var(--to-green); }
 .amber  { background: var(--to-amber-soft);  color: var(--to-amber); }
 .red    { background: var(--to-red-soft);    color: var(--to-red); }
-.muted  { background: #EDEEF2;               color: var(--to-slate); }
+.muted  { background: var(--to-surface-2);    color: var(--to-slate); }
