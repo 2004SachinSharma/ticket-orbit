@@ -31,7 +31,7 @@
 }
 
 .table tbody tr:hover {
-  background: #FAFAFC;
+  background: var(--to-surface-2);
 }
 
 .table td {

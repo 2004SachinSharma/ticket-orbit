@@ -1,19 +1,53 @@
 @import '../../../styles/tokens.css';
 
 .shell {
-  display: flex;
   min-height: 100vh;
   width: 100%;
 }
 
 .sidebar {
-  flex: 0 0 240px;
-  max-width: 240px;
-  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 100vh;
   background: var(--to-sidebar);
   padding: 20px 14px;
   display: flex;
   flex-direction: column;
+  overflow: visible;
+  transition: width 0.2s ease, padding 0.2s ease;
+  z-index: 20;
+  border-right: 1px solid var(--to-border);
+
+}
+
+.sidebarCollapsed {
+  width: 76px;
+  padding: 20px 10px;
+}
+
+.collapseToggle {
+  position: absolute;
+  top: 22px;
+  right: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--to-border);
+  background: var(--to-sidebar-hover);
+  color: var(--to-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 21;
+  transition: background 0.15s, color 0.15s;
+}
+
+.collapseToggle:hover {
+  background: var(--to-accent);
+  color: #fff;
 }
 
 .brand {
@@ -24,6 +58,11 @@
   color: #fff;
   font-weight: 800;
   font-size: 15px;
+}
+
+.sidebarCollapsed .brand {
+  justify-content: center;
+  padding: 4px 0 20px;
 }
 
 .navLabel {
@@ -58,6 +97,11 @@
   cursor: pointer;
 }
 
+.sidebarCollapsed .navLink {
+  justify-content: center;
+  padding: 10px 0;
+}
+
 .navIcon {
   display: inline-flex;
   width: 16px;
@@ -70,7 +114,7 @@
 }
 
 .navLinkActive {
-  background: rgba(53, 116, 240, 0.18);
+  background: var(--to-accent-soft);
   color: #fff;
 }
 
@@ -81,6 +125,11 @@
   gap: 10px;
   padding: 14px 8px 4px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebarCollapsed .sidebarBottom {
+  flex-direction: column;
+  padding: 14px 0 4px;
 }
 
 .avatar {
@@ -133,29 +182,40 @@
   flex: none;
 }
 
+.sidebarCollapsed .logoutButton {
+  margin-left: 0;
+}
+
 .logoutButton:hover {
   color: #fff;
   background: var(--to-sidebar-hover);
 }
 
 .main {
-  flex: 1 1 auto;
-  min-width: 0;
+  margin-left: 240px;
+  min-height: 100vh;
   padding: 28px 36px;
+  transition: margin-left 0.2s ease;
+}
+
+.mainCollapsed {
+  margin-left: 76px;
 }
 
 @media (max-width: 760px) {
-  .shell {
-    flex-direction: column;
-  }
-
   .sidebar {
-    max-width: none;
+    position: static;
     width: 100%;
+    max-width: none;
+    height: auto;
     min-height: auto;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+  }
+
+  .collapseToggle {
+    display: none;
   }
 
   .nav {
@@ -170,6 +230,7 @@
   }
 
   .main {
+    margin-left: 0;
     padding: 20px 16px;
   }
 }
