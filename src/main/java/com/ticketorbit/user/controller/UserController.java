@@ -1,6 +1,7 @@
 package com.ticketorbit.user.controller;
 
 import com.ticketorbit.ticket.dto.PageResponseDto;
+import com.ticketorbit.user.dto.CreateAgentRequestDto;
 import com.ticketorbit.user.dto.ToggleActiveRequestDto;
 import com.ticketorbit.user.dto.UpdateUserRoleRequestDto;
 import com.ticketorbit.user.dto.UserDto;
@@ -11,6 +12,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -40,7 +42,7 @@ public ResponseEntity<PageResponseDto> getAgentsWithSortingAndpagination(
 		
 		@RequestParam(name="role")
 		Role role) {
-	return ResponseEntity.ok(userService.getAllAgents(sortDir, pageNumber, pageSize, active, role));
+	return ResponseEntity.ok(userService.getAllAgentsOrAdminsByRole(sortDir, pageNumber, pageSize, active, role));
 }
 
 @PatchMapping("/{id}/active")
@@ -58,4 +60,14 @@ public ResponseEntity<UserDto> updateRole(
 ) {
 	return ResponseEntity.ok(userService.updateUserRole(requestDto, id));
 }
+
+@PostMapping()
+public ResponseEntity<UserDto> createAgent(
+		@RequestBody
+		@Valid
+		CreateAgentRequestDto createAgentRequestDto
+){
+return	ResponseEntity.status(HttpStatus.OK).body(userService.createAgent(createAgentRequestDto));
+}
+
 }
