@@ -44,7 +44,7 @@ private final CompromisedPasswordChecker compromisedPasswordChecker;
 private final ApplicationUtils applicationUtils;
 
 @Transactional(readOnly = true)
-public PageResponseDto getAllAgents( String sortDirection, int pageNumber, int pageSize, Boolean active, Role role ) {
+public PageResponseDto getAllAgentsOrAdminsByRole(String sortDirection, int pageNumber, int pageSize, Boolean active, Role role ) {
  
  if(role == Role.CUSTOMER){
   throw new IllegalArgumentException("admin cannot get the customer data");
@@ -78,13 +78,7 @@ public PageResponseDto getAllAgents( String sortDirection, int pageNumber, int p
  
 }
 
-
-public List<UserDto> getUsersByRole(Role role) {
- List<User> users = userRepository.findAllByRole(role);
- return  users.stream().map(UserDto::from).collect(Collectors.toList());
-}
-
-public UserDto saveAgent(CreateAgentRequestDto requestDto) {
+public UserDto createAgent(CreateAgentRequestDto requestDto) {
  String email = requestDto.email().trim().toLowerCase();
  String password = requestDto.password();
  boolean emailExists = userRepository.findByEmail(email).isPresent();

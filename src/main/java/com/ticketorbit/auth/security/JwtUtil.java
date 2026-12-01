@@ -3,6 +3,7 @@ package com.ticketorbit.auth.security;
 import com.ticketorbit.user.dto.UserDto;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
@@ -67,11 +68,16 @@ public String generateJwtToken(Authentication authentication) {
 //}
 //
 public Claims parseClaims(String token) {
-	return Jwts.parser()
+	Claims claims =  Jwts.parser()
 			       .verifyWith(secretKey)
 			       .requireIssuer("TicketOrbit")
 			       .build()
 			       .parseSignedClaims(token)
 			       .getPayload();
+	
+	if (claims.getSubject() == null || claims.getSubject().isBlank()) {
+		throw new MalformedJwtException("JWT is missing required subject claim");
+	}
+	return  claims;
 }
 }
