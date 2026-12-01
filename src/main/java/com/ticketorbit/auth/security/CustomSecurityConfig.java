@@ -7,22 +7,15 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.password.CompromisedPasswordChecker;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.password.HaveIBeenPwnedRestApiPasswordChecker;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
@@ -31,32 +24,31 @@ public class CustomSecurityConfig {
 
 @Bean
 SecurityFilterChain SecurityFilterChain(HttpSecurity http,
-										JwtUtil jwtUtil,
+                                        JwtUtil jwtUtil,
                                         SecurityErrorHandler errorHandler) throws Exception {
-
-http.csrf(csrf -> csrf.disable())
+	
+	http.csrf(csrf -> csrf.disable())
 //		.cors(Customizer.withDefaults())
-		.sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-		.exceptionHandling(e->
-				                   e.authenticationEntryPoint(errorHandler)//401
-						                   .accessDeniedHandler(errorHandler))//403
-		.authorizeHttpRequests(authorizeRequests -> authorizeRequests
-				                                            .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
-				                                            .requestMatchers(
-																	"/api/v1/auth/register/public",
-						                                            "/api/v1/auth/test/public",
-						                                            "/api/v1/auth/login/public").permitAll()
-				                                            .requestMatchers("/v3/api-docs/**",
-						                                            "/v3/api-docs.yaml",
-						                                            "/swagger-ui/**",
-						                                            "/swagger-ui.html").permitAll()
-				                                            .requestMatchers("/actuator/health").permitAll()
-				                                            .anyRequest().authenticated())
-		.addFilterBefore(new JwtTokenValidatorFilter(jwtUtil, errorHandler), UsernamePasswordAuthenticationFilter.class);
-
-return  http.build();
+			.sessionManagement(sessionManagement -> sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+			.exceptionHandling(e ->
+					                   e.authenticationEntryPoint(errorHandler)//401
+							                   .accessDeniedHandler(errorHandler))//403
+			.authorizeHttpRequests(authorizeRequests -> authorizeRequests
+					                                            .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
+					                                            .requestMatchers(
+							                                            "/api/v1/auth/register/public",
+							                                            "/api/v1/auth/test/public",
+							                                            "/api/v1/auth/login/public").permitAll()
+					                                            .requestMatchers("/v3/api-docs/**",
+							                                            "/v3/api-docs.yaml",
+							                                            "/swagger-ui/**",
+							                                            "/swagger-ui.html").permitAll()
+					                                            .requestMatchers("/actuator/health").permitAll()
+					                                            .anyRequest().authenticated())
+			.addFilterBefore(new JwtTokenValidatorFilter(jwtUtil, errorHandler), UsernamePasswordAuthenticationFilter.class);
+	
+	return http.build();
 }
-
 
 
 @Bean
@@ -72,8 +64,8 @@ PasswordEncoder passwordEncoder() {
 @Bean
 AuthenticationManager authenticationManager(AuthenticationProvider authenticationProvider) throws Exception {
 	
-	return	new ProviderManager(authenticationProvider);
-
+	return new ProviderManager(authenticationProvider);
+	
 	
 }
 }
