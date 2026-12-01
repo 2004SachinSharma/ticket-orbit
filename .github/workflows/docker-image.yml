@@ -23,20 +23,45 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
 
-      # 3. Build Backend JAR
-      - name: Build Backend
+      #      # 3. Build Backend JAR
+      #      - name: Build Backend
+      #        run: |
+      #          chmod +x ./mvnw
+      #          ./mvnw clean package -DskipTests
+
+      # 3. Run Tests
+      - name: Run Tests
         run: |
           chmod +x ./mvnw
-          ./mvnw clean package -DskipTests
+          ./mvnw -B test
+
+      # NEW: Setup Buildx (needed for GitHub Actions cache)
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       # 4. Build Backend Docker Image (not pushed)
       - name: Build Backend Docker Image
-        run: docker build -t ticketorbit-backend-image:ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ticketorbit-backend-image:ci
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
 
       # 5. Build Frontend Docker Image (not pushed)
       - name: Build Frontend Docker Image
-        run: docker build -t ticketorbit-frontend-image:ci ./ticketorbit-frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./ticketorbit-frontend
+          push: false
+          load: true
+          tags: ticketorbit-frontend-image:ci
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
   # ---------- Phase 2: CD (runs when merged / pushed to main) ----------
   cd-deploy:
@@ -48,18 +73,20 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. Setup Java
-      - name: Setup Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      # 3. Build Backend JAR
-      - name: Build Backend
-        run: |
-          chmod +x ./mvnw
-          ./mvnw clean package -DskipTests
+      #      # 2. Setup Java
+      #      - name: Setup Java
+      #        uses: actions/setup-java@v6
+      #        with:
+      #          distribution: temurin
+      #          java-version: '21'
+      #
+      #      # 3. Build Backend JAR
+      #      - name: Build Backend
+      #        run: |
+      #          chmod +x ./mvnw
+      #          ./mvnw clean package -DskipTests
+      #      Redundant to keep both 2 and 3 as DockerFile already builds jar and docker image for backend
+      #      respectively into its multistage(two stage) setup
 
       # 4. Login to Docker Hub
       - name: Docker Hub Login
@@ -68,21 +95,35 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # NEW: Setup Buildx (needed for GitHub Actions cache)
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       # 5. Build Backend Docker Image
       - name: Build Backend Image
-        run: |
-          docker build \
-            -t ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-backend-image:${{ github.sha }} \
-            -t ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-backend-image:latest \
-            .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-backend-image:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-backend-image:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
 
       # 6. Build Frontend Docker Image
       - name: Build Frontend Image
-        run: |
-          docker build \
-            -t ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-frontend-image:${{ github.sha }} \
-            -t ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-frontend-image:latest \
-            ./ticketorbit-frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./ticketorbit-frontend
+          push: false
+          load: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-frontend-image:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/ticketorbit-frontend-image:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
       # 7. Push Backend Docker Image
       - name: Push Backend Images
