@@ -17,6 +17,7 @@ const USERS_ENDPOINT = '/api/v1/admin/users'
 const toggleActiveEndpoint = (id) => `/api/v1/admin/users/${id}/active`
 const updateRoleEndpoint = (id) => `/api/v1/admin/users/${id}/role`
 
+const EMPTY_CREATE_FORM = { name: '', email: '', password: '' }
 /**
  * Admin-only page: manage AGENT and ADMIN accounts.
  * - Tabs switch the mandatory `role` query param (backend only accepts
@@ -48,6 +49,10 @@ function AdminUserManagementPage() {
   const [roleDrafts, setRoleDrafts] = useState({})
   const [savingUserId, setSavingUserId] = useState(null)
 
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM)
+  const [createError, setCreateError] = useState('')
+  const [creating, setCreating] = useState(false)
   const fetchUsers = async () => {
     setLoading(true)
     setError('')
@@ -155,6 +160,42 @@ function AdminUserManagementPage() {
   const activeCount = users.filter((row) => row.active).length
   const inactiveCount = users.length - activeCount
 
+  const openCreateModal = () => {
+    setCreateForm(EMPTY_CREATE_FORM)
+    setCreateError('')
+    setShowCreateModal(true)
+  }
+
+  const closeCreateModal = () => {
+    if (creating) return
+    setShowCreateModal(false)
+  }
+
+  const handleCreateFormChange = (field, value) => {
+    setCreateForm((previous) => ({ ...previous, [field]: value }))
+  }
+
+  const handleCreateAgent = async (event) => {
+    event.preventDefault()
+    setCreateError('')
+    setCreating(true)
+    try {
+      await api.post(USERS_ENDPOINT, createForm)
+      setSuccess(`Agent "${createForm.name}" created successfully.`)
+      setShowCreateModal(false)
+      setCreateForm(EMPTY_CREATE_FORM)
+      if (roleTab === 'AGENT') {
+        await fetchUsers()
+      }
+    } catch (err) {
+      setCreateError(
+          err.response?.data?.message || 'Could not create the agent. Check the details and try again.'
+      )
+    } finally {
+      setCreating(false)
+    }
+  }
+
   return (
     <AppShell navItems={getNavItems(user?.role)} activePath="/admin/users">
       <header className={listStyles.header}>
@@ -166,9 +207,14 @@ function AdminUserManagementPage() {
           </p>
         </div>
 
-        <Button variant="secondary" onClick={fetchUsers} disabled={loading}>
-          ↻ Refresh
-        </Button>
+        <div className={styles.headerActions}>
+          <Button variant="secondary" onClick={fetchUsers} disabled={loading}>
+            ↻ Refresh
+          </Button>
+          <Button variant="primary" onClick={openCreateModal}>
+            + Create Agent
+          </Button>
+        </div>
       </header>
 
       <section className={listStyles.stats}>
@@ -365,6 +411,75 @@ function AdminUserManagementPage() {
           />
         )}
       </section>
+
+      {showCreateModal && (
+          <div className={styles.modalOverlay} onClick={closeCreateModal}>
+            <div
+                className={styles.modalCard}
+                onClick={(event) => event.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Create new agent"
+            >
+              <h3 className={styles.modalTitle}>Create New Agent</h3>
+              <p className={styles.modalSubtitle}>
+                This always creates an AGENT account — admins are promoted later from the Admins tab.
+              </p>
+
+              <form onSubmit={handleCreateAgent} className={styles.modalForm}>
+                <label className={styles.modalLabel}>
+                  Name
+                  <input
+                      type="text"
+                      className={styles.modalInput}
+                      value={createForm.name}
+                      onChange={(event) => handleCreateFormChange('name', event.target.value)}
+                      required
+                      disabled={creating}
+                      autoFocus
+                  />
+                </label>
+
+                <label className={styles.modalLabel}>
+                  Email
+                  <input
+                      type="email"
+                      className={styles.modalInput}
+                      value={createForm.email}
+                      onChange={(event) => handleCreateFormChange('email', event.target.value)}
+                      required
+                      disabled={creating}
+                  />
+                </label>
+
+                <label className={styles.modalLabel}>
+                  Temporary Password
+                  <input
+                      type="password"
+                      className={styles.modalInput}
+                      value={createForm.password}
+                      onChange={(event) => handleCreateFormChange('password', event.target.value)}
+                      required
+                      minLength={8}
+                      disabled={creating}
+                  />
+                </label>
+
+                {createError && <Alert variant="error">{createError}</Alert>}
+
+                <div className={styles.modalActions}>
+                  <Button type="button" variant="secondary" onClick={closeCreateModal} disabled={creating}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="primary" disabled={creating}>
+                    {creating ? 'Creating…' : 'Create Agent'}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+      )}
+
     </AppShell>
   )
 }

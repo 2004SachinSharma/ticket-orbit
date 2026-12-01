@@ -11,7 +11,7 @@ import TicketDetailPage from "./pages/tickets/TicketDetailPage.jsx";
 import AgentTicketsPage from "./pages/tickets/AgentTicketPage.jsx";
 import AdminUserManagementPage  from "./pages/user management/AdminUserManagementPage.jsx";
 import AdminAgentTicketsPage  from "./pages/tickets/AdminAgentTicketsPage.jsx";
-function App() {
+import NotFoundPage from "./pages/NotFoundPage.jsx";function App() {
     return (
         <AuthProvider>
             <BrowserRouter>
@@ -23,10 +23,9 @@ function App() {
                     <Route path="/tickets/new" element={<ProtectedRoute> <CreateTicketPage/> </ProtectedRoute>}/>
                     <Route path="/tickets/:ticketId" element={<ProtectedRoute> <TicketDetailPage/> </ProtectedRoute>}/>
 
-                    <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
-
-                    <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
                     <Route path="/dashboard" element={<ProtectedRoute> <DashboardPage/> </ProtectedRoute>}/>
+                    <Route path="/" element={<ProtectedRoute> <DashboardPage/> </ProtectedRoute>}/>
+                    <Route path="*" element={<NotFoundPage />} />
                     <Route path="/tickets/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}>
                         <AdminTicketAssignmentPage/>
                     </ProtectedRoute>}/>

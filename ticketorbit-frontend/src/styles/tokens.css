@@ -1,31 +1,27 @@
-/*
- * Design tokens for the post-login app (dashboard, tickets, admin).
- * Namespaced with --to- so these never collide with anything the
- * Login/Register pages or App.css use (those stay untouched).
- */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* color */
-  --to-bg: #F6F7FA;
-  --to-surface: rgb(255 255 255 / 0.04);
-  --to-sidebar: #15171F;
-  --to-sidebar-hover: #1F2230;
-  --to-border: #E4E6EC;
-  --to-ink: #15171F;
-  --to-muted: #7a7c85;
-  --to-muted-soft: #9CA3AF;
-  --to-text: #f6f8f8;
+  --to-bg: #0B0B0D;
+  --to-surface: #000000;
+  --to-surface-2: #1C1C1F;
+  --to-sidebar: #000000;
+  --to-sidebar-hover: #1A1A1D;
+  --to-border: #27272B;
+  --to-ink: #F2F2F3;
+  --to-muted: #9A9AA2;
+  --to-muted-soft: #68686F;
+  --to-text: #F2F2F3;
 
-  --to-accent: rgb(52 109 222 / 0.67);
-  --to-accent-dark: #527fd9;
-  --to-accent-soft: #EAF1FE;
+  --to-accent: #5B8DEF;
+  --to-accent-dark: #4472D6;
+  --to-accent-soft: rgba(91, 141, 239, 0.16);
 
-  --to-green: #16A34A;   --to-green-soft: #E6F7EC;
-  --to-amber: #B45309;   --to-amber-soft: #FEF3E0;
-  --to-red: #DC2626;     --to-red-soft: #FDEAEA;
-  --to-purple: #7C3AED;  --to-purple-soft: #F3E8FD;
-  --to-slate: #64748B;   --to-slate-soft: #EEF1F5;
+  --to-green: #34D399;   --to-green-soft: rgba(52, 211, 153, 0.14);
+  --to-amber: #FBBF24;   --to-amber-soft: rgba(251, 191, 36, 0.14);
+  --to-red: #F87171;     --to-red-soft: rgba(248, 113, 113, 0.14);
+  --to-purple: #A78BFA;  --to-purple-soft: rgba(167, 139, 250, 0.14);
+  --to-slate: #9CA3AF;   --to-slate-soft: rgba(156, 163, 175, 0.14);
 
   /* spacing scale */
   --to-space-1: 4px;
@@ -40,8 +36,8 @@
   --to-radius-sm: 6px;
   --to-radius-md: 10px;
   --to-radius-lg: 14px;
-  --to-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --to-shadow-md: 0 8px 24px -8px rgba(16, 24, 40, 0.12);
+  --to-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --to-shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.65);
 
   /* type */
   --to-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
