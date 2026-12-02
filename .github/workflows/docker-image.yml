@@ -12,6 +12,9 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
 
+    env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET_KEY }}
+
     steps:
       # 1. Checkout Repository
       - name: Checkout Code
@@ -35,7 +38,7 @@ jobs:
       - name: Run Tests
         run: |
           chmod +x ./mvnw
-          ./mvnw -B test
+          ./mvnw '-Duser.timezone=Asia/Kolkata' -B test          
 
       # NEW: Setup Buildx (needed for GitHub Actions cache)
       - name: Setup Docker Buildx
