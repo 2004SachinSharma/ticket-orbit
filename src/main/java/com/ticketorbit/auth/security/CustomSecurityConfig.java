@@ -37,6 +37,7 @@ SecurityFilterChain SecurityFilterChain(HttpSecurity http,
 					                                            .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
 					                                            .requestMatchers(
 							                                            "/api/v1/auth/register/public",
+							                                            "/api/v1/dashboard/public",
 							                                            "/api/v1/auth/test/public",
 							                                            "/api/v1/auth/login/public").permitAll()
 					                                            .requestMatchers("/v3/api-docs/**",
