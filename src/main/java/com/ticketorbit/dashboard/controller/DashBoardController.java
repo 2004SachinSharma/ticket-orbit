@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class DashBoardController {
 private final DashboardService dashboardService;
 
-@GetMapping("/api/v1/dashboard/public")
+@GetMapping("/api/v1/admin/dashboard/summary")
 public ResponseEntity<DashboardSummaryDto> getDashboardSummaryWithCacheInfo() {
 	CachedResponseDto<DashboardSummaryDto> dashboardSummaryWithCacheInfo = dashboardService.getDashboardSummaryWithCacheInfo();
 	return ResponseEntity.status(HttpStatus.OK)

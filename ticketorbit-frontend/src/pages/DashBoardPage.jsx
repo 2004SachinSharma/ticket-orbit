@@ -48,7 +48,7 @@ function DashboardPage() {
       setLoading(true)
       setError('')
       try {
-        const response = await api.get('/api/v1/dashboard/public')
+        const response = await api.get('/api/v1/admin/dashboard/summary')
         setSummary(response.data)
       } catch (err) {
         setError(

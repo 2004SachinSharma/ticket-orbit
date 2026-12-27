@@ -1,6 +1,10 @@
 package com.ticketorbit.auth.security;
 
 import com.ticketorbit.auth.exception.SecurityErrorHandler;
+import com.ticketorbit.ratelimiter.RateLimitingFilter;
+import io.github.bucket4j.redis.lettuce.cas.LettuceBasedProxyManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -16,11 +20,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.password.HaveIBeenPwnedRestApiPasswordChecker;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@RequiredArgsConstructor
 public class CustomSecurityConfig {
+
+private final RateLimitingFilter rateLimitingFilter;
 
 @Bean
 SecurityFilterChain SecurityFilterChain(HttpSecurity http,
@@ -37,7 +45,6 @@ SecurityFilterChain SecurityFilterChain(HttpSecurity http,
 					                                            .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
 					                                            .requestMatchers(
 							                                            "/api/v1/auth/register/public",
-							                                            "/api/v1/dashboard/public",
 							                                            "/api/v1/auth/test/public",
 							                                            "/api/v1/auth/login/public").permitAll()
 					                                            .requestMatchers("/v3/api-docs/**",
@@ -46,7 +53,8 @@ SecurityFilterChain SecurityFilterChain(HttpSecurity http,
 							                                            "/swagger-ui.html").permitAll()
 					                                            .requestMatchers("/actuator/health").permitAll()
 					                                            .anyRequest().authenticated())
-			.addFilterBefore(new JwtTokenValidatorFilter(jwtUtil, errorHandler), UsernamePasswordAuthenticationFilter.class);
+			.addFilterBefore(new JwtTokenValidatorFilter(jwtUtil, errorHandler), UsernamePasswordAuthenticationFilter.class)
+	        .addFilterBefore(rateLimitingFilter, UsernamePasswordAuthenticationFilter.class);
 	
 	return http.build();
 }
@@ -66,7 +74,6 @@ PasswordEncoder passwordEncoder() {
 AuthenticationManager authenticationManager(AuthenticationProvider authenticationProvider) throws Exception {
 	
 	return new ProviderManager(authenticationProvider);
-	
-	
 }
+
 }
