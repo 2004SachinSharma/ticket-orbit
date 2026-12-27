@@ -8,7 +8,7 @@ import com.ticketorbit.ticket.ticket_enum.TicketStatus;
 import com.ticketorbit.user.entity.Role;
 import com.ticketorbit.user.entity.User;
 import com.ticketorbit.user.repository.UserRepository;
-
+import io.github.bucket4j.redis.lettuce.cas.LettuceBasedProxyManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +18,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -27,7 +29,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,properties = "app.ratelimit.enabled=false")
 @AutoConfigureTestRestTemplate
 class TicketFlowIntegrationTest {
 
@@ -40,6 +42,10 @@ private static final String FIXTURE_PASSWORD = "myTestPassword";
 @ServiceConnection
 static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine");
 
+@Container
+@ServiceConnection
+static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine")
+                                           .withExposedPorts(6379);
 @Autowired
 TestRestTemplate rest;
 @Autowired
@@ -48,6 +54,10 @@ TicketRepository ticketRepository;
 UserRepository userRepository;
 @Autowired
 CategoryRepository categoryRepository;
+
+@MockitoBean
+LettuceBasedProxyManager<byte[]> proxyManager;
+
 @Autowired
 PasswordEncoder passwordEncoder;
 
