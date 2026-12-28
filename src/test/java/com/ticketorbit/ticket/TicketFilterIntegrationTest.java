@@ -5,6 +5,7 @@ import com.ticketorbit.category.repository.CategoryRepository;
 import com.ticketorbit.user.entity.User;
 import com.ticketorbit.user.repository.UserRepository;
 import com.ticketorbit.ticket.repository.TicketRepository;
+import io.github.bucket4j.redis.lettuce.cas.LettuceBasedProxyManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -29,7 +32,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+                properties = "app.ratelimit.enabled=false")
 @AutoConfigureTestRestTemplate
 class TicketFilterIntegrationTest {
 
@@ -43,6 +47,11 @@ class TicketFilterIntegrationTest {
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine");
 
+    @Container
+    @ServiceConnection
+    static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine")
+                                               .withExposedPorts(6379);
+    
     @Autowired
     TestRestTemplate rest;
 
@@ -57,6 +66,9 @@ class TicketFilterIntegrationTest {
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @MockitoBean
+    LettuceBasedProxyManager<byte[]> proxyManager;
 
     private HttpHeaders customerAHeaders;
     private Long customerBTicketId;

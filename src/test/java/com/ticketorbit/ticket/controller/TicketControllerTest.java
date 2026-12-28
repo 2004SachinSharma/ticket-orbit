@@ -3,12 +3,14 @@ package com.ticketorbit.ticket.controller;
 import com.ticketorbit.auth.exception.ResourceNotFoundException;
 import com.ticketorbit.ticket.dto.AssignTicketRequestDto;
 import com.ticketorbit.ticket.service.TicketService;
+import io.github.bucket4j.redis.lettuce.cas.LettuceBasedProxyManager;
 import jdk.jfr.Description;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
@@ -21,10 +23,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(TicketController.class)
+@TestPropertySource(properties = "app.ratelimit.enabled=false")
 class TicketControllerTest {
 
 @MockitoBean
 TicketService ticketService;
+
+@MockitoBean
+LettuceBasedProxyManager<byte[]> proxyManager;
 
 @Autowired
 MockMvc mockMvc;

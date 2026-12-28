@@ -3,10 +3,11 @@ package com.ticketorbit.ticket.service;
 import com.ticketorbit.auth.exception.ResourceNotFoundException;
 import com.ticketorbit.category.entity.Category;
 import com.ticketorbit.category.repository.CategoryRepository;
-import com.ticketorbit.ticket.exception.InvalidStateTransitionException;
 import com.ticketorbit.common.utility.ApplicationUtils;
+import com.ticketorbit.dashboard.event.TicketChangedEvent;
 import com.ticketorbit.ticket.dto.*;
 import com.ticketorbit.ticket.entity.Ticket;
+import com.ticketorbit.ticket.exception.InvalidStateTransitionException;
 import com.ticketorbit.ticket.repository.TicketRepository;
 import com.ticketorbit.ticket.specification.TicketSpecifications;
 import com.ticketorbit.ticket.ticket_enum.SlaState;
@@ -17,6 +18,7 @@ import com.ticketorbit.user.entity.User;
 import com.ticketorbit.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -40,6 +42,8 @@ private final TicketRepository ticketRepository;
 private final CategoryRepository categoryRepository;
 private final UserRepository userRepository;
 private final ApplicationUtils applicationUtils;
+private final ApplicationEventPublisher eventPublisher;
+
 public CustomerTicketResponseDto createTicket(CreateTicketRequestDto request) {
 	
 	Category category = categoryRepository.findById(request.categoryId())
@@ -55,12 +59,15 @@ public CustomerTicketResponseDto createTicket(CreateTicketRequestDto request) {
 	ticket.setCreatedBy(applicationUtils.getCurrentAuthUser());
 	ticket.setSlaState(SlaState.ON_TRACK);
 	
-	return CustomerTicketResponseDto.from(ticketRepository.save(ticket));
+	CustomerTicketResponseDto customerTicketResponseDto = CustomerTicketResponseDto.from(ticketRepository.save(ticket));
 	
+	eventPublisher.publishEvent(new TicketChangedEvent());
+	
+	return customerTicketResponseDto;
 }
 
 @Transactional(readOnly = true)
-public PageResponseDto getTickets(String sortBy, String sortDirection, int pageNumber, int pageSize, TicketStatus status, TicketPriority priority, Long categoryId, Long assignedTo,String q, LocalDateTime from, LocalDateTime to) {
+public PageResponseDto getTickets(String sortBy, String sortDirection, int pageNumber, int pageSize, TicketStatus status, TicketPriority priority, Long categoryId, Long assignedTo, String q, LocalDateTime from, LocalDateTime to) {
 	Set<String> allowedSortFields = Set.of(
 			"createdAt",
 			"priority",
@@ -187,13 +194,23 @@ public StaffTicketResponseDto assignTicketToAgent(Long ticketId, AssignTicketReq
 			    ticketStatus == TicketStatus.WAITING_FOR_CUSTOMER) {
 		
 		ticket.setAssignedTo(agent);
-		return StaffTicketResponseDto.from(ticketRepository.save(ticket));
+		StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	 
+		eventPublisher.publishEvent(new TicketChangedEvent());
+		
+		return staffTicketResponseDto;
 	}
+	
 	
 	ticket.setAssignedTo(agent);
 	ticket.setStatus(TicketStatus.ASSIGNED);
 	
-	return StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	
+	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	
+	eventPublisher.publishEvent(new TicketChangedEvent());
+ 
+	return staffTicketResponseDto;
 }
 
 public StaffTicketResponseDto updateStatus(Long ticketId, UpdateTicketStatusRequestDto request) {
@@ -220,7 +237,11 @@ public StaffTicketResponseDto updateStatus(Long ticketId, UpdateTicketStatusRequ
 		ticket.setResolvedAt(OffsetDateTime.now());
 	}
 	
-	return StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
+
+	eventPublisher.publishEvent(new TicketChangedEvent());
+ 
+	return staffTicketResponseDto;
 }
 
 public CustomerTicketResponseDto closeTicket(Long ticketId) {
@@ -237,7 +258,11 @@ public CustomerTicketResponseDto closeTicket(Long ticketId) {
 	ticket.setStatus(TicketStatus.CLOSED);
 	ticket.setClosedAt(OffsetDateTime.now());
 	
-	return CustomerTicketResponseDto.from(ticketRepository.save(ticket));
+	CustomerTicketResponseDto customerTicketResponseDto = CustomerTicketResponseDto.from(ticketRepository.save(ticket));
+	
+	eventPublisher.publishEvent(new TicketChangedEvent());
+	
+	return customerTicketResponseDto;
 }
 
 
@@ -247,7 +272,7 @@ public CustomerTicketResponseDto reopenTicket(Long ticketId) {
 	if (!Objects.equals(ticket.getCreatedBy().getId(), applicationUtils.getCurrentAuthUser().getId())) {
 		throw new ResourceNotFoundException("Ticket not found");
 	}
-
+	
 	if (ticket.getStatus() != TicketStatus.RESOLVED) {
 		throw new InvalidStateTransitionException(
 				"Cannot reopen ticket from status " + ticket.getStatus());
@@ -255,7 +280,11 @@ public CustomerTicketResponseDto reopenTicket(Long ticketId) {
 	
 	ticket.setStatus(TicketStatus.IN_PROGRESS);
 	
-	return CustomerTicketResponseDto.from(ticketRepository.save(ticket));
+	CustomerTicketResponseDto customerTicketResponseDto = CustomerTicketResponseDto.from(ticketRepository.save(ticket));
+	
+	eventPublisher.publishEvent(new TicketChangedEvent());
+	
+	return customerTicketResponseDto;
 }
 
 
@@ -273,7 +302,11 @@ public StaffTicketResponseDto updatePriority(Long ticketId, UpdateTicketPriority
 	
 	ticket.setPriority(request.priority());
 	
-	return StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	
+	eventPublisher.publishEvent(new TicketChangedEvent());
+	
+	return staffTicketResponseDto;
 	
 }
 

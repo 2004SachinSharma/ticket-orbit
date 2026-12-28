@@ -16,6 +16,26 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: ticketorbit-redis
+#    environment:
+#      PASSWORD_FOR_REDIS: ${REDIS_PASSWORD}
+    ports:
+      - "6379:6379"
+
+#    command: ["sh", "-c", "redis-server --requirepass \"$$PASSWORD_FOR_REDIS\" --appendonly yes"]
+    command: redis-server --appendonly yes
+
+    healthcheck:
+#      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$PASSWORD_FOR_REDIS\" redis-cli ping"]
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis-data:/data
+
 volumes:
   postgres-data:
     external: true
+  redis-data:

@@ -18,15 +18,21 @@ services:
     image: sachinthapak/ticketorbit-backend-image:${IMAGE_TAG:-latest}
     container_name: ticketorbit-backend-container
     environment:
-      SPRING_PROFILES_ACTIVE: prod
 
+      SPRING_PROFILES_ACTIVE: prod
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-service:5432/${DATABASE_NAME}
       SPRING_DATASOURCE_USERNAME: ${DATABASE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${DATABASE_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       SERVER_PORT: "8080"
+      SPRING_DATA_REDIS_HOST: ${REDIS_HOST}
+      SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+
     depends_on:
       postgres-service:
+        condition: service_healthy
+      redis-service:
         condition: service_healthy
 
     healthcheck:
@@ -35,6 +41,22 @@ services:
       timeout: 5s
       retries: 5
       start_period: 40s
+
+  redis-service:
+    image: redis:7-alpine
+    container_name: ticketorbit-redis
+    environment:
+      PASSWORD_FOR_REDIS: ${REDIS_PASSWORD}
+
+    command: ["sh", "-c", "redis-server --requirepass \"$$PASSWORD_FOR_REDIS\" --appendonly yes"]
+
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$PASSWORD_FOR_REDIS\" redis-cli ping"]
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis-data:/data
+
 
   web-service:
     image: sachinthapak/ticketorbit-frontend-image:${IMAGE_TAG:-latest}
@@ -65,3 +87,5 @@ volumes:
   certbot-www:
 
   certbot-conf:
+
+  redis-data:
