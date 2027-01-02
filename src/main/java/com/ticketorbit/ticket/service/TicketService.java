@@ -3,6 +3,9 @@ package com.ticketorbit.ticket.service;
 import com.ticketorbit.auth.exception.ResourceNotFoundException;
 import com.ticketorbit.category.entity.Category;
 import com.ticketorbit.category.repository.CategoryRepository;
+import com.ticketorbit.common.events.FieldChange;
+import com.ticketorbit.common.events.TicketCreatedEvent;
+import com.ticketorbit.common.events.TicketUpdatedEvent;
 import com.ticketorbit.common.utility.ApplicationUtils;
 import com.ticketorbit.dashboard.event.TicketChangedEvent;
 import com.ticketorbit.ticket.dto.*;
@@ -29,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -59,9 +63,11 @@ public CustomerTicketResponseDto createTicket(CreateTicketRequestDto request) {
 	ticket.setCreatedBy(applicationUtils.getCurrentAuthUser());
 	ticket.setSlaState(SlaState.ON_TRACK);
 	
-	CustomerTicketResponseDto customerTicketResponseDto = CustomerTicketResponseDto.from(ticketRepository.save(ticket));
+	Ticket savedTicket = ticketRepository.save(ticket);
+	CustomerTicketResponseDto customerTicketResponseDto = CustomerTicketResponseDto.from(savedTicket);
 	
 	eventPublisher.publishEvent(new TicketChangedEvent());
+	eventPublisher.publishEvent(new TicketCreatedEvent(savedTicket.getId(), applicationUtils.getCurrentAuthUser().getId()));
 	
 	return customerTicketResponseDto;
 }
@@ -193,10 +199,17 @@ public StaffTicketResponseDto assignTicketToAgent(Long ticketId, AssignTicketReq
 			    ticketStatus == TicketStatus.IN_PROGRESS ||
 			    ticketStatus == TicketStatus.WAITING_FOR_CUSTOMER) {
 		
-		ticket.setAssignedTo(agent);
-		StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
-	 
+		String oldAgentId = String.valueOf(ticket.getAssignedTo().getId()); //Capture Old agent before assigning new agent
+		
+		ticket.setAssignedTo(agent); //Now assign new agent
+		
+		Ticket savedTicket = ticketRepository.save(ticket);
+		StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(savedTicket);
+		
 		eventPublisher.publishEvent(new TicketChangedEvent());
+		eventPublisher.publishEvent(new TicketUpdatedEvent(savedTicket.getId(),
+				applicationUtils.getCurrentAuthUser().getId(),
+				List.of(new FieldChange("assignedTo", oldAgentId, savedTicket.getAssignedTo().toString()))));
 		
 		return staffTicketResponseDto;
 	}
@@ -205,11 +218,16 @@ public StaffTicketResponseDto assignTicketToAgent(Long ticketId, AssignTicketReq
 	ticket.setAssignedTo(agent);
 	ticket.setStatus(TicketStatus.ASSIGNED);
 	
+	Ticket savedTicket = ticketRepository.save(ticket);
 	
-	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(savedTicket);
 	
 	eventPublisher.publishEvent(new TicketChangedEvent());
- 
+	eventPublisher.publishEvent(new TicketUpdatedEvent(savedTicket.getId(),
+			applicationUtils.getCurrentAuthUser().getId(),
+			List.of(new FieldChange("assignedTo", null, savedTicket.getAssignedTo().toString()))));
+	
+	
 	return staffTicketResponseDto;
 }
 
@@ -232,15 +250,22 @@ public StaffTicketResponseDto updateStatus(Long ticketId, UpdateTicketStatusRequ
 				"Cannot move ticket from " + current + " to " + target);
 	}
 	
+	String ticketOldStatus = String.valueOf(ticket.getStatus());
+	
 	ticket.setStatus(target);
 	if (target == TicketStatus.RESOLVED) {
 		ticket.setResolvedAt(OffsetDateTime.now());
 	}
 	
-	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
-
+	Ticket savedTicket = ticketRepository.save(ticket);
+	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(savedTicket);
+	
 	eventPublisher.publishEvent(new TicketChangedEvent());
- 
+	eventPublisher.publishEvent(new TicketUpdatedEvent(savedTicket.getId(),
+			applicationUtils.getCurrentAuthUser().getId(),
+			List.of(new FieldChange("status", ticketOldStatus, savedTicket.getStatus().toString()))));
+	
+	
 	return staffTicketResponseDto;
 }
 
@@ -300,11 +325,19 @@ public StaffTicketResponseDto updatePriority(Long ticketId, UpdateTicketPriority
 		throw new ResourceNotFoundException("Ticket not found");
 	}
 	
+	String ticketOldPriority = String.valueOf(ticket.getPriority());
+	
 	ticket.setPriority(request.priority());
 	
-	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(ticketRepository.save(ticket));
+	Ticket savedTicket = ticketRepository.save(ticket);
+	
+	StaffTicketResponseDto staffTicketResponseDto = StaffTicketResponseDto.from(savedTicket);
 	
 	eventPublisher.publishEvent(new TicketChangedEvent());
+	eventPublisher.publishEvent(new TicketUpdatedEvent(savedTicket.getId(),
+			applicationUtils.getCurrentAuthUser().getId(),
+			List.of(new FieldChange("priority", ticketOldPriority, savedTicket.getPriority().toString()))));
+	
 	
 	return staffTicketResponseDto;
 	

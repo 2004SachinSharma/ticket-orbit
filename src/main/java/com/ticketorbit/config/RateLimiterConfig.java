@@ -20,7 +20,7 @@ public class RateLimiterConfig {
     @Value("${spring.data.redis.port}")
     private int redisPort;
 
-    // Bucket4j ko apna khud ka Lettuce RedisClient chahiye — Spring ka RedisConnectionFactory use nahi karta
+    // Bucket4j requires it own Lettuce RedisClient — Does not uses the RedisConnectionFactory
     @Bean(destroyMethod = "shutdown")
     public RedisClient bucket4jRedisClient() {
         return RedisClient.create("redis://" + redisHost + ":" + redisPort);
