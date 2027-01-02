@@ -1,6 +1,8 @@
 package com.ticketorbit.ticket.service;
 
 import com.ticketorbit.auth.exception.ResourceNotFoundException;
+import com.ticketorbit.common.events.TicketInternalNoteAddedEvent;
+import com.ticketorbit.common.events.TicketPublicMessageAddedEvent;
 import com.ticketorbit.common.utility.ApplicationUtils;
 import com.ticketorbit.ticket.dto.TicketMessageRequestDto;
 import com.ticketorbit.ticket.dto.TicketMessageResponseDto;
@@ -14,6 +16,7 @@ import com.ticketorbit.user.entity.Role;
 import com.ticketorbit.user.entity.User;
 import com.ticketorbit.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +34,7 @@ private final TicketMessageRepository ticketMessageRepository;
 private final TicketRepository ticketRepository;
 private final UserRepository userRepository;
 private final ApplicationUtils applicationUtils;
+private final ApplicationEventPublisher eventPublisher;
 
 public TicketMessageResponseDto sendMessage(Long ticketId, TicketMessageRequestDto request) {
 	
@@ -61,7 +65,7 @@ public TicketMessageResponseDto sendMessage(Long ticketId, TicketMessageRequestD
 		throw new AccessDeniedException(
 				"Customers cannot create internal notes");
 	}
- 
+	
 	//As soon the customer messages in WAITING_FOR_CUSTOMER status, the ticket out of WAITING_FOR_CUSTOMER back into IN_PROGRESS.
 	if (role == Role.CUSTOMER && ticket.getStatus() == TicketStatus.WAITING_FOR_CUSTOMER) {
 		ticket.setStatus(TicketStatus.IN_PROGRESS);
@@ -75,6 +79,18 @@ public TicketMessageResponseDto sendMessage(Long ticketId, TicketMessageRequestD
 	message.setType(request.type());
 	TicketMessage ticketMessage = ticketMessageRepository.save(message);
 	
+	if (ticketMessage.getType() == TicketMessageType.INTERNAL_NOTE) {
+		
+		eventPublisher.publishEvent(new TicketInternalNoteAddedEvent(ticket.getId(),
+				ticketMessage.getSender().getId(),
+				ticketMessage.getId()));
+		
+	}
+	if (ticketMessage.getType() == TicketMessageType.PUBLIC) {
+		eventPublisher.publishEvent(new TicketPublicMessageAddedEvent(ticket.getId(),
+				ticketMessage.getSender().getId(),
+				ticketMessage.getId()));
+	}
 	return TicketMessageResponseDto.from(ticketMessage);
 }
 
